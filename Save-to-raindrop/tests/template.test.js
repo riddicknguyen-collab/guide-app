@@ -12,11 +12,22 @@ test('có bốn nút chuyển theo thứ tự tiktok, youtube, raindrop, raindro
   assert.deepEqual(tabs.map((t) => /aria-selected="([^"]+)"/.exec(t)[1]), ['true', 'false', 'false', 'false']);
 });
 
-test('nhãn nút thứ ba và thứ tư', () => {
-  assert.ok(tabs[2].includes('Xem lại trên Raindrop iPhone/iPad'));
-  assert.ok(tabs[3].includes('Xem lại trên Raindrop Desktop'));
-  assert.ok(tabs[0].includes('TikTok'));
-  assert.ok(tabs[1].includes('YouTube'));
+test('nhãn tab rút gọn', () => {
+  ['TikTok', 'YouTube', 'Raindrop iPhone/iPad', 'Raindrop Desktop'].forEach((label, i) =>
+    assert.ok(tabs[i].includes(label), label)
+  );
+  assert.equal(html.includes('Xem lại trên'), false);
+});
+
+test('dock chứa các tab và nút Xuất PDF; không còn thanh trên cùng và Xuất PNG', () => {
+  assert.ok(html.includes('<nav class="dock"'));
+  const btn = /<button[^>]*id="export-btn"[^>]*>[\s\S]*?<\/button>/.exec(html);
+  assert.ok(btn, 'thiếu nút export-btn');
+  assert.ok(btn[0].includes('aria-label="Xuất PDF"'));
+  assert.ok(btn[0].includes('Xuất PDF'));
+  assert.ok(btn[0].includes('class="dock-primary"'));
+  assert.equal(html.includes('<header class="bar"'), false);
+  assert.equal(html.includes('Xuất PNG'), false);
 });
 
 test('icon là trang trí: mọi <img class="tab-icon"> có alt rỗng', () => {

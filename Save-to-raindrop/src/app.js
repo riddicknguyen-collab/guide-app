@@ -11,7 +11,10 @@
     stage.innerHTML = RenderSvg.buildGuideSvg(guide, window.IMAGES);
     var tabs = document.querySelectorAll('#tabs [role="tab"]');
     for (var i = 0; i < tabs.length; i++) {
-      tabs[i].setAttribute('aria-selected', String(tabs[i].getAttribute('data-guide') === id));
+      var selected = tabs[i].getAttribute('data-guide') === id;
+      tabs[i].setAttribute('aria-selected', String(selected));
+      // Viên tab cuộn ngang trên màn hẹp: đưa tab đang chọn vào tầm nhìn.
+      if (selected && tabs[i].scrollIntoView) tabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
     setStatus('');
   }
@@ -54,8 +57,8 @@
     return true;
   }
 
-  // Vẽ lại đúng SVG đang hiển thị lên canvas nền trắng, trả về Blob PNG.
-  function exportPng(guide, images, targetWidth) {
+  // Vẽ lại đúng SVG đang hiển thị lên canvas nền trắng.
+  function renderCanvas(guide, images, targetWidth) {
     var svg = RenderSvg.buildGuideSvg(guide, images);
     var size = RenderSvg.guideSize(guide);
     var targetHeight = Math.round((targetWidth * size.height) / size.width);
@@ -76,11 +79,8 @@
             if (phonesLookBlank(ctx, guide, size, targetWidth / size.width)) {
               throw new Error('Ảnh chụp màn hình chưa được vẽ, hãy thử lại');
             }
-            canvas.toBlob(function (blob) {
-              cleanup();
-              if (blob) resolve(blob);
-              else reject(new Error('Không tạo được ảnh PNG'));
-            }, 'image/png');
+            cleanup();
+            resolve(canvas);
           }).catch(function (err) {
             cleanup();
             reject(err);
@@ -106,25 +106,54 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
+  var PDF_NAME = 'huong-dan-luu-link-raindrop.pdf';
+
+  function jpegBytes(canvas) {
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (blob) {
+        if (!blob) return reject(new Error('Không nén được ảnh JPEG'));
+        blob.arrayBuffer().then(function (buf) { resolve(new Uint8Array(buf)); }, reject);
+      }, 'image/jpeg', 0.92);
+    });
+  }
+
+  // Vẽ lần lượt từng hướng dẫn theo thứ tự tab, mỗi hướng dẫn thành một trang PDF.
+  function exportPdf() {
+    var ids = Array.prototype.map.call(document.querySelectorAll('#tabs [role="tab"]'), function (t) {
+      return t.getAttribute('data-guide');
+    });
+    function renderPage(id) {
+      return renderCanvas(GUIDES[id], window.IMAGES, 2000).then(function (canvas) {
+        return jpegBytes(canvas).then(function (jpeg) {
+          return { jpeg: jpeg, width: canvas.width, height: canvas.height };
+        });
+      });
+    }
+    function onProgress(i, n) {
+      setStatus('Đang tạo trang ' + i + '/' + n + '…');
+    }
+    return ExportPdf.collectPages(ids, renderPage, onProgress).then(function (pages) {
+      return new Blob([PdfWriter.buildPdf(pages)], { type: 'application/pdf' });
+    });
+  }
+
   function onExport() {
     var btn = document.getElementById('export-btn');
-    var guide = GUIDES[state.currentId];
     btn.disabled = true;
-    setStatus('Đang tạo ảnh…');
-    exportPng(guide, window.IMAGES, 2000).then(
+    exportPdf().then(
       function (blob) {
-        download(blob, guide.fileName);
-        setStatus('Đã tải ' + guide.fileName);
+        download(blob, PDF_NAME);
+        setStatus('Đã tải ' + PDF_NAME);
         btn.disabled = false;
       },
       function (err) {
-        setStatus('Xuất ảnh không thành công: ' + err.message);
+        setStatus('Xuất PDF không thành công: ' + err.message);
         btn.disabled = false;
       }
     );
   }
 
-  var GuideApp = (window.GuideApp = { showGuide: showGuide, exportPng: exportPng, currentId: null });
+  var GuideApp = (window.GuideApp = { showGuide: showGuide, exportPdf: exportPdf, currentId: null });
 
   document.getElementById('tabs').addEventListener('click', function (e) {
     var tab = e.target.closest('[role="tab"]');

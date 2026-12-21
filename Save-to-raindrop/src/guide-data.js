@@ -33,7 +33,6 @@
       tabLabel: 'TikTok',
       title: 'Lưu link TikTok vào Raindrop.io',
       subtitle: 'Làm trên iPhone · 4 bước',
-      fileName: 'huong-dan-tiktok-raindrop.png',
       steps: steps('tiktok', [
         [1000, 1925, 170, 175],
         [960, 1888, 176, 230],
@@ -51,7 +50,6 @@
       tabLabel: 'YouTube',
       title: 'Lưu video YouTube vào Raindrop.io',
       subtitle: 'Làm trên iPhone · 4 bước',
-      fileName: 'huong-dan-youtube-raindrop.png',
       steps: steps('youtube', [
         [506, 658, 78, 80],
         [583, 935, 100, 145],
@@ -62,10 +60,9 @@
     raindrop: {
       id: 'raindrop',
       surface: 'light',
-      tabLabel: 'Xem lại trên Raindrop iPhone/iPad',
+      tabLabel: 'Raindrop iPhone/iPad',
       title: 'Xem lại video đã lưu trên Raindrop',
       subtitle: 'Làm trên iPhone/iPad · 2 bước',
-      fileName: 'huong-dan-xem-lai-raindrop.png',
       steps: steps('raindrop', [
         [36, 316, 638, 86],
         [22, 222, 696, 302]
@@ -78,10 +75,9 @@
       id: 'raindrop-desktop',
       surface: 'light',
       frameWidth: 600, // ảnh chụp trình duyệt nằm ngang nên khung rộng hơn khung điện thoại
-      tabLabel: 'Xem lại trên Raindrop Desktop',
+      tabLabel: 'Raindrop Desktop',
       title: 'Xem lại video đã lưu trên Raindrop',
       subtitle: 'Làm trên máy tính · 2 bước',
-      fileName: 'huong-dan-xem-lai-raindrop-desktop.png',
       steps: steps('raindrop-desktop', [
         [112, 73, 86, 30],
         [30, 164, 266, 36] // bắt đầu từ x=30 để badge số ở góc trái không bị mép ảnh cắt

@@ -2,27 +2,29 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lưu link vào Raindrop</title>
 <!--STYLE-->
 </head>
 <body>
-<header class="bar">
-    <div id="tabs" role="tablist" aria-label="Chọn nền tảng">
-      <button type="button" role="tab" data-guide="tiktok" aria-selected="true"><img class="tab-icon" alt="" src="<!--ICON:tiktok-->">TikTok</button>
-      <button type="button" role="tab" data-guide="youtube" aria-selected="false"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#ff0000"/><path d="M10 9l5.5 3L10 15z" fill="#ffffff"/></svg>YouTube</button>
-      <button type="button" role="tab" data-guide="raindrop" aria-selected="false"><img class="tab-icon" alt="" src="<!--ICON:raindrop-->">Xem lại trên Raindrop iPhone/iPad</button>
-      <button type="button" role="tab" data-guide="raindrop-desktop" aria-selected="false"><img class="tab-icon" alt="" src="<!--ICON:raindrop-->">Xem lại trên Raindrop Desktop</button>
-    </div>
-    <button type="button" id="export-btn">Xuất PNG</button>
-  </header>
 <main>
   <div id="stage" role="tabpanel"></div>
-  <p id="status" role="status"></p>
 </main>
+<nav class="dock" aria-label="Điều khiển">
+  <p id="status" role="status"></p>
+  <div id="tabs" class="dock-glass" role="tablist" aria-label="Chọn hướng dẫn">
+    <button type="button" role="tab" data-guide="tiktok" aria-selected="true"><img class="tab-icon" alt="" src="<!--ICON:tiktok-->">TikTok</button>
+    <button type="button" role="tab" data-guide="youtube" aria-selected="false"><svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4.5" width="22" height="15" rx="4.5" fill="#ff0000"/><path d="M10 9l5.5 3L10 15z" fill="#ffffff"/></svg>YouTube</button>
+    <button type="button" role="tab" data-guide="raindrop" aria-selected="false"><img class="tab-icon" alt="" src="<!--ICON:raindrop-->">Raindrop iPhone/iPad</button>
+    <button type="button" role="tab" data-guide="raindrop-desktop" aria-selected="false"><img class="tab-icon" alt="" src="<!--ICON:raindrop-->">Raindrop Desktop</button>
+  </div>
+  <button type="button" id="export-btn" class="dock-primary" aria-label="Xuất PDF"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="label">Xuất PDF</span></button>
+</nav>
 <!--IMAGES-->
 <!--SCRIPT:guide-data.js-->
 <!--SCRIPT:render-svg.js-->
+<!--SCRIPT:pdf.js-->
+<!--SCRIPT:export-pdf.js-->
 <!--SCRIPT:app.js-->
 </body>
 </html>
