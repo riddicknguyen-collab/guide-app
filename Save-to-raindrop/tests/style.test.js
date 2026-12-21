@@ -73,12 +73,14 @@ function media(condition) {
   throw new Error('khối @media không đóng');
 }
 
-test('dock nổi ở giữa đáy màn hình', () => {
+test('dock nổi ở giữa đỉnh màn hình', () => {
   const r = body('.dock');
   assert.match(r, /position:\s*fixed/);
   assert.match(r, /left:\s*50%/);
   assert.match(r, /transform:\s*translateX\(-50%\)/);
-  assert.match(r, /bottom:[^;]*env\(safe-area-inset-bottom\)/);
+  assert.match(r, /top:[^;]*env\(safe-area-inset-top\)/);
+  assert.equal(/bottom:/.test(r), false);
+  assert.match(body('#status'), /top:\s*100%/);
   assert.match(r, /z-index:\s*\d+/);
 });
 
@@ -125,7 +127,7 @@ test('tile hướng dẫn: nền trắng, không bo, chừa chỗ cho dock', () 
   const r = body('#stage');
   assert.match(r, /background:\s*var\(--canvas\)/);
   assert.match(r, /border-radius:\s*0/);
-  assert.match(r, /padding:\s*12px 24px var\(--dock-space\)/);
+  assert.match(r, /padding:\s*var\(--dock-space\) 24px/);
   assert.match(body(':root'), /--dock-space:/);
 });
 
@@ -183,7 +185,7 @@ test('tuân thủ DESIGN.md: không hover, gradient, weight 500/700; bóng chỉ
 // --- Sửa sau review ---
 test('khoảng chừa cho dock đủ chỗ (dock 58 + lề 16 + trạng thái ~29) và cộng vùng an toàn iPhone', () => {
   const v = /--dock-space:\s*([^;]+);/.exec(body(':root'))[1];
-  assert.match(v, /env\(safe-area-inset-bottom\)/);
+  assert.match(v, /env\(safe-area-inset-top\)/);
   const px = Number(/(\d+)px/.exec(v)[1]);
   assert.ok(px >= 104, `--dock-space ${px}px < 104px`);
 });
