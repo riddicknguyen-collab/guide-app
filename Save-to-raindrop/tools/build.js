@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const SCRIPT_FILES = ['guide-data.js', 'render-svg.js', 'app.js'];
+const SCRIPT_FILES = ['guide-data.js', 'render-svg.js', 'pdf.js', 'export-pdf.js', 'app.js'];
 
 // Dùng hàm thay thế (không dùng chuỗi) để ký tự `$` trong script/base64 giữ nguyên.
 function safeInline(code) {

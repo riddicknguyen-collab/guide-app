@@ -117,12 +117,8 @@ test('chỉ TikTok có ghi chú', () => {
   assert.equal(GUIDES['raindrop-desktop'].note, undefined);
 });
 
-test('tên file xuất là ASCII', () => {
-  assert.equal(GUIDES.tiktok.fileName, 'huong-dan-tiktok-raindrop.png');
-  assert.equal(GUIDES.youtube.fileName, 'huong-dan-youtube-raindrop.png');
-  assert.equal(GUIDES.raindrop.fileName, 'huong-dan-xem-lai-raindrop.png');
-  assert.equal(GUIDES['raindrop-desktop'].fileName, 'huong-dan-xem-lai-raindrop-desktop.png');
-  for (const g of Object.values(GUIDES)) assert.match(g.fileName, /^[a-z0-9-]+\.png$/);
+test('hướng dẫn không còn fileName PNG (đã thay bằng một file PDF chung)', () => {
+  for (const g of Object.values(GUIDES)) assert.equal('fileName' in g, false, g.id);
 });
 
 test('mục Raindrop desktop: khung rộng 600, phụ đề; phụ đề mục iPhone/iPad', () => {

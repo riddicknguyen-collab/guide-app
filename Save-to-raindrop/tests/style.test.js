@@ -37,11 +37,12 @@ test('không còn animation theo bước hay badge', () => {
   });
 });
 
-test('ba nút chuyển không làm trang cuộn ngang trên màn hình hẹp', () => {
-  const rule = /#tabs\s*\{([^}]*)\}/.exec(css);
-  assert.ok(rule, 'thiếu quy tắc #tabs');
-  assert.match(rule[1], /flex-wrap:\s*wrap/);
-  assert.match(rule[1], /max-width:\s*100%/);
+test('các tab không làm trang cuộn ngang: dock giới hạn bề rộng, viên tab cuộn ngang bên trong', () => {
+  assert.match(css, /\n\.dock\s*\{[^}]*max-width:\s*calc\(100% - 32px\)/);
+  const glass = /\n\.dock-glass\s*\{([^}]*)\}/.exec(css);
+  assert.ok(glass, 'thiếu quy tắc .dock-glass');
+  assert.match(glass[1], /overflow-x:\s*auto/);
+  assert.match(glass[1], /min-width:\s*0/);
 });
 
 test('icon trên nút có kích thước cố định và bo góc', () => {
@@ -60,43 +61,76 @@ function body(selector) {
   return m[1];
 }
 
-test('thanh nút .bar là sub-nav frosted dính đầu trang', () => {
-  const r = body('.bar');
-  assert.match(r, /position:\s*sticky/);
-  assert.match(r, /top:\s*0/);
+// Thân khối @media theo điều kiện nguyên văn (đếm ngoặc để lấy cả các quy tắc lồng bên trong).
+function media(condition) {
+  const start = css.indexOf(`@media ${condition}`);
+  assert.ok(start > -1, `thiếu @media ${condition}`);
+  let depth = 0;
+  for (let i = css.indexOf('{', start); i < css.length; i++) {
+    if (css[i] === '{') depth++;
+    if (css[i] === '}' && --depth === 0) return css.slice(start, i + 1);
+  }
+  throw new Error('khối @media không đóng');
+}
+
+test('dock nổi ở giữa đáy màn hình', () => {
+  const r = body('.dock');
+  assert.match(r, /position:\s*fixed/);
+  assert.match(r, /left:\s*50%/);
+  assert.match(r, /transform:\s*translateX\(-50%\)/);
+  assert.match(r, /bottom:[^;]*env\(safe-area-inset-bottom\)/);
   assert.match(r, /z-index:\s*\d+/);
-  assert.match(r, /min-height:\s*52px/);
-  assert.match(r, /background:\s*rgba\(245,\s*245,\s*247,\s*0\.8\)/);
-  assert.match(r, /backdrop-filter:[^;]*saturate\(180%\)[^;]*blur\(20px\)/);
-  assert.match(r, /border-bottom:\s*1px solid rgba\(0,\s*0,\s*0,\s*0\.08\)/);
 });
 
-test('nút Xuất PNG là button-primary, mọi nút có trạng thái nhấn và focus', () => {
-  const r = body('#export-btn');
+test('vật liệu kính đúng thông số', () => {
+  const r = body('.dock-glass');
+  assert.match(r, /background:\s*rgba\(255,\s*255,\s*255,\s*0\.55\)/);
+  assert.match(r, /-webkit-backdrop-filter:\s*blur\(24px\) saturate\(180%\)/);
+  assert.match(r, /(?:^|[^-])backdrop-filter:\s*blur\(24px\) saturate\(180%\)/);
+  assert.match(r, /border:\s*1px solid rgba\(255,\s*255,\s*255,\s*0\.7\)/);
+  assert.match(r, /box-shadow:\s*0 8px 32px rgba\(0,\s*0,\s*0,\s*0\.12\),\s*inset 0 1px 0 rgba\(255,\s*255,\s*255,\s*0\.8\)/);
+});
+
+test('tab chọn tô xanh nhạt, chữ màu nhấn', () => {
+  const r = body('#tabs button[aria-selected="true"]');
+  assert.match(r, /background:\s*rgba\(0,\s*102,\s*204,\s*0\.12\)/);
+  assert.match(r, /color:\s*var\(--primary\)/);
+  assert.match(body('button'), /border-radius:\s*9999px/); // pill chung cho mọi nút
+});
+
+test('nút Xuất PDF là nút chính tô xanh, mọi nút có trạng thái nhấn và focus', () => {
+  const r = body('.dock-primary');
   assert.match(r, /background:\s*var\(--primary\)/);
   assert.match(r, /color:\s*var\(--canvas\)/);
-  assert.match(r, /padding:\s*11px 22px/);
-  assert.match(body('button'), /border-radius:\s*9999px/); // pill chung cho mọi nút
   assert.match(body('button:active:not(:disabled)'), /transform:\s*scale\(0\.95\)/);
   assert.match(body('button:focus-visible'), /outline:\s*2px solid var\(--primary-focus\)/);
 });
 
-test('nút Xuất PNG đang khóa dùng chữ ink-muted-48', () => {
-  assert.match(body('#export-btn:disabled'), /color:\s*var\(--ink-48\)/);
+test('nút Xuất PDF đang khóa dùng chữ ink-muted-48', () => {
+  assert.match(body('.dock-primary:disabled'), /color:\s*var\(--ink-48\)/);
 });
 
-test('tab là chip pill, tab chọn viền 2px primary-focus', () => {
-  const r = body('#tabs button');
-  assert.match(body('button'), /border-radius:\s*9999px/);
-  assert.match(r, /border:\s*1px solid var\(--hairline\)/);
-  assert.match(body('#tabs button[aria-selected="true"]'), /border:\s*2px solid var\(--primary-focus\)/);
+test('giảm trong suốt: kính thành nền đặc; tăng tương phản: viền đậm', () => {
+  const rt = media('(prefers-reduced-transparency: reduce)');
+  assert.match(rt, /\.dock-glass\s*\{[^}]*background:\s*var\(--canvas\)/);
+  assert.match(rt, /\.dock-glass\s*\{[^}]*(?:^|[^-])backdrop-filter:\s*none/);
+  assert.match(media('(prefers-contrast: more)'), /\.dock-glass\s*\{[^}]*border:\s*1px solid var\(--ink\)/);
 });
 
-test('tile hướng dẫn: nền trắng, không bo', () => {
+test('màn hẹp: nút Xuất PDF chỉ còn icon', () => {
+  assert.match(media('(max-width: 640px)'), /\.dock-primary \.label\s*\{[^}]*display:\s*none/);
+});
+
+test('tile hướng dẫn: nền trắng, không bo, chừa chỗ cho dock', () => {
   const r = body('#stage');
   assert.match(r, /background:\s*var\(--canvas\)/);
   assert.match(r, /border-radius:\s*0/);
-  assert.match(r, /padding:\s*12px 24px/);
+  assert.match(r, /padding:\s*12px 24px var\(--dock-space\)/);
+  assert.match(body(':root'), /--dock-space:/);
+});
+
+test('dòng trạng thái ẩn khi trống', () => {
+  assert.match(body('#status:empty'), /display:\s*none/);
 });
 
 test('trang nền parchment, chữ SF Pro Text 17px', () => {
@@ -133,11 +167,43 @@ test('trang không cuộn dọc: body cao đúng màn hình, ảnh co theo chi�
   assert.match(media, /#stage svg\s*\{[^}]*max-width:\s*none/);
 });
 
-test('tuân thủ DESIGN.md: không hover, bóng, gradient, weight 500/700; chỉ màu cho phép', () => {
+test('tuân thủ DESIGN.md: không hover, gradient, weight 500/700; bóng chỉ ở dock; chỉ màu cho phép', () => {
   assert.equal(/:hover/.test(css), false, ':hover');
-  assert.equal(/box-shadow|text-shadow/.test(css), false, 'shadow');
+  assert.equal(/text-shadow/.test(css), false, 'text-shadow');
+  // Liquid Glass chỉ áp cho lớp điều khiển: box-shadow chỉ được nằm trong quy tắc của .dock…
+  [...css.matchAll(/([^{}]+)\{[^}]*box-shadow/g)].forEach((m) => {
+    assert.match(m[1].trim(), /^\.dock/, `box-shadow ngoài dock: ${m[1].trim()}`);
+  });
   assert.equal(/gradient/.test(css), false, 'gradient');
   assert.equal(/font-weight:\s*(500|700)/.test(css), false, 'weight 500/700');
   const allowed = ['#0066cc', '#0071e3', '#1d1d1f', '#333333', '#7a7a7a', '#ffffff', '#f5f5f7', '#e0e0e0'];
   (css.match(/#[0-9a-fA-F]{3,8}\b/g) || []).forEach((h) => assert.ok(allowed.includes(h.toLowerCase()), h));
+});
+
+// --- Sửa sau review ---
+test('khoảng chừa cho dock đủ chỗ (dock 58 + lề 16 + trạng thái ~29) và cộng vùng an toàn iPhone', () => {
+  const v = /--dock-space:\s*([^;]+);/.exec(body(':root'))[1];
+  assert.match(v, /env\(safe-area-inset-bottom\)/);
+  const px = Number(/(\d+)px/.exec(v)[1]);
+  assert.ok(px >= 104, `--dock-space ${px}px < 104px`);
+});
+
+test('dòng trạng thái xuống dòng thay vì bị cắt trên màn hẹp', () => {
+  const r = body('#status');
+  assert.equal(/white-space:\s*nowrap/.test(r), false);
+  assert.match(r, /max-width:\s*calc\(100vw - 32px\)/);
+  assert.match(r, /text-align:\s*center/);
+});
+
+test('tab đang chọn có viền, không chỉ dựa vào màu (kể cả High Contrast)', () => {
+  assert.match(body('#tabs button[aria-selected="true"]'), /outline:\s*1px solid var\(--primary\)/);
+  assert.match(body('#tabs button[aria-selected="true"]'), /outline-offset:\s*-1px/);
+});
+
+test('vòng focus bàn phím vẫn hiện trên tab đang chọn (không bị viền chọn che)', () => {
+  const sel = css.indexOf('#tabs button[aria-selected="true"]');
+  const focus = css.indexOf('\n#tabs button:focus-visible');
+  assert.ok(focus > sel, '#tabs button:focus-visible phải đứng sau quy tắc tab chọn');
+  assert.match(body('#tabs button:focus-visible'), /outline:\s*2px solid var\(--primary-focus\)/);
+  assert.match(body('#tabs button:focus-visible'), /outline-offset:\s*2px/);
 });
