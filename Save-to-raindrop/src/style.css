@@ -1,0 +1,132 @@
+:root {
+  --primary: #0066cc;
+  --primary-focus: #0071e3;
+  --ink: #1d1d1f;
+  --ink-80: #333333;
+  --ink-48: #7a7a7a;
+  --canvas: #ffffff;
+  --parchment: #f5f5f7;
+  --hairline: #e0e0e0;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+/* Không trang nào cuộn dọc: thanh nút, tile và dòng trạng thái xếp cột vừa đúng một màn hình. */
+body {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--parchment);
+  color: var(--ink);
+  font-family: "SF Pro Text", system-ui, -apple-system, sans-serif;
+  font-size: 17px;
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+}
+main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  /* Thanh nút kiểu sub-nav frosted: parchment 80% có làm mờ nền phía sau. */
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  min-height: 52px;
+  padding: 4px 24px;
+  background: rgba(245, 245, 247, 0.8);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+#tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: 8px;
+}
+button {
+  font: inherit;
+  font-weight: 400;
+  min-height: 44px;
+  border-radius: 9999px;
+  cursor: pointer;
+}
+#tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 17px;
+  border: 1px solid var(--hairline);
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: 14px;
+  letter-spacing: -0.224px;
+}
+#tabs button[aria-selected="true"] {
+  padding: 0 16px;
+  border: 2px solid var(--primary-focus);
+}
+.tab-icon { width: 22px; height: 22px; flex: none; border-radius: 24%; }
+@media (max-width: 520px) {
+  #tabs button { padding: 0 12px; }
+  #tabs button[aria-selected="true"] { padding: 0 11px; }
+}
+#export-btn {
+  padding: 11px 22px;
+  border: 0;
+  background: var(--primary);
+  color: var(--canvas);
+}
+#export-btn:disabled {
+  background: var(--hairline);
+  color: var(--ink-48);
+  cursor: progress;
+}
+button:active:not(:disabled) { transform: scale(0.95); }
+button:focus-visible { outline: 2px solid var(--primary-focus); outline-offset: 2px; }
+#stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 12px 24px;
+  background: var(--canvas);
+  border-radius: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+/* Ảnh cao 100% tile. Từ 834px trở lên nó vừa cả bề ngang; dưới 834px nó cuộn ngang trong tile để chữ còn đọc được. */
+#stage svg { display: block; flex: none; height: 100%; width: auto; max-width: 100%; margin: auto; }
+@media (max-width: 833px) {
+  #stage svg { max-width: none; }
+}
+#status {
+  flex: none;
+  min-height: 1.4em;
+  margin: 0;
+  padding: 8px 24px;
+  color: var(--ink-80);
+  font-size: 14px;
+  letter-spacing: -0.224px;
+}
+
+/* Mũi tên: đường line chạy nét đứt từ trái sang phải. Chỉ ở trang; PNG xuất ra vẫn là nét liền. */
+#stage .arrow line { stroke-dasharray: 12 10; animation: arrow-flow 0.9s linear infinite; }
+@keyframes arrow-flow { to { stroke-dashoffset: -22; } }
+
+/* Viền khung highlight: nét đứt chạy vòng quanh khung (--dash/--gap do SVG khai báo theo chu vi). Chỉ ở trang; PNG vẫn nét liền. */
+#stage .hl { stroke-dasharray: var(--dash) var(--gap); animation: hl-march 1s linear infinite; }
+@keyframes hl-march { from { stroke-dashoffset: 0px; } to { stroke-dashoffset: calc((var(--dash) + var(--gap)) * -1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  #stage .arrow line, #stage .hl { animation: none; stroke-dasharray: none; }
+}

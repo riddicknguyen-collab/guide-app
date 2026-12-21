@@ -1,0 +1,3 @@
+node_modules/
+# Ảnh chụp/tệp đính kèm cá nhân (WhatsApp, Screenshot) không đưa lên repo
+*.zip

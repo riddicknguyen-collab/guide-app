@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide App – Hướng dẫn</title>
+<style>
+  :root {
+    --primary: #0066cc;
+    --primary-focus: #0071e3;
+    --ink: #1d1d1f;
+    --ink-48: #7a7a7a;
+    --canvas: #ffffff;
+    --parchment: #f5f5f7;
+    --hairline: #e0e0e0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: var(--parchment);
+    color: var(--ink);
+    font-family: "SF Pro Text", system-ui, -apple-system, sans-serif;
+    font-size: 17px;
+    line-height: 1.47;
+    letter-spacing: -0.374px;
+  }
+  header {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 80px 24px 32px;
+  }
+  h1 {
+    margin: 0 0 12px;
+    font-family: "SF Pro Display", system-ui, -apple-system, sans-serif;
+    font-size: clamp(34px, 6vw, 56px);
+    font-weight: 600;
+    line-height: 1.07;
+    letter-spacing: -0.28px;
+  }
+  header p { margin: 0; color: var(--ink-48); }
+  main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    padding: 24px;
+    background: var(--canvas);
+    border: 1px solid var(--hairline);
+    border-radius: 18px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .card h2 { margin: 0; font-size: 21px; font-weight: 600; line-height: 1.19; }
+  .card p { margin: 0; color: var(--ink-48); font-size: 14px; letter-spacing: -0.224px; }
+  .card .go { margin-top: auto; padding-top: 12px; color: var(--primary); font-size: 14px; }
+  .card:hover { border-color: var(--primary-focus); }
+  .card:focus-visible { outline: 2px solid var(--primary-focus); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Guide App</h1>
+  <p>Chọn một hướng dẫn để bắt đầu.</p>
+</header>
+<main>
+  <!-- Thêm trang con mới: sao chép một <li> bên dưới và đổi href, tiêu đề, mô tả. -->
+  <ul class="grid">
+    <li>
+      <a class="card" href="Save-to-raindrop/index.html">
+        <h2>Lưu link vào Raindrop</h2>
+        <p>Hướng dẫn lưu link TikTok, YouTube vào Raindrop và xem lại trên iPhone/iPad, Desktop.</p>
+        <span class="go">Mở hướng dẫn →</span>
+      </a>
+    </li>
+  </ul>
+</main>
+</body>
+</html>

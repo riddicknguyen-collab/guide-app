@@ -1,0 +1,8 @@
+﻿{
+  "name": "save-to-raindrop-guide",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/",
+    "build": "node tools/build.js"
+  }
+}
