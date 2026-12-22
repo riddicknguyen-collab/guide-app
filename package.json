@@ -1,0 +1,8 @@
+{
+  "name": "guide-app-home",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/",
+    "build": "node tools/build.js"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "folders": [
+    {
+      "id": "luu-tru",
+      "name": "Lưu trữ",
+      "folders": [
+        { "id": "raindrop", "name": "Raindrop" }
+      ]
+    }
+  ],
+  "guides": [
+    {
+      "title": "Lưu link vào Raindrop",
+      "description": "Hướng dẫn lưu link TikTok, YouTube vào Raindrop và xem lại trên iPhone/iPad, Desktop.",
+      "href": "Save-to-raindrop/index.html",
+      "folder": "raindrop"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- Sản phẩm build, không sửa tay: sửa guides.json hoặc src/ rồi chạy npm run build. -->
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide App – Hướng dẫn</title>
+<!--STYLE-->
+</head>
+<body>
+<svg hidden>
+  <symbol id="i-all" viewBox="0 0 20 20"><path d="M3 3.5h5.5V9H3zM11.5 3.5H17V9h-5.5zM3 11.5h5.5V17H3zM11.5 11.5H17V17h-5.5z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 20 20"><path d="M2.5 15.5v-11h5l2 2.5h8v8.5z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 20 20"><path d="M7.5 5l5 5-5 5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/></symbol>
+</svg>
+<header class="page-header">
+  <h1>Guide App</h1>
+  <p>Chọn một hướng dẫn để bắt đầu.</p>
+</header>
+<main class="explorer">
+  <nav class="pane" aria-label="Thư mục">
+    <ul id="tree" class="tree"></ul>
+  </nav>
+  <section class="pane content" aria-labelledby="folder-title">
+    <div class="toolbar">
+      <div>
+        <h2 id="folder-title"></h2>
+        <p id="guide-count" role="status"></p>
+      </div>
+      <div class="views" role="group" aria-label="Dạng xem">
+        <button type="button" data-view="list"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>List</button>
+        <button type="button" data-view="card"><svg class="icon" aria-hidden="true"><use href="#i-all"/></svg>Card</button>
+      </div>
+    </div>
+    <ul id="guides" class="guides"></ul>
+    <p id="empty" class="empty" hidden>Chưa có hướng dẫn nào trong thư mục này.</p>
+  </section>
+</main>
+<script type="application/json" id="catalog"><!--DATA--></script>
+<!--SCRIPT:catalog.js-->
+<!--SCRIPT:app.js-->
+</body>
+</html>

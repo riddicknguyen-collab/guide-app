@@ -1,92 +1,404 @@
 <!doctype html>
+<!-- Sản phẩm build, không sửa tay: sửa guides.json hoặc src/ rồi chạy npm run build. -->
 <html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Guide App – Hướng dẫn</title>
 <style>
-  :root {
-    --primary: #0066cc;
-    --primary-focus: #0071e3;
-    --ink: #1d1d1f;
-    --ink-48: #7a7a7a;
-    --canvas: #ffffff;
-    --parchment: #f5f5f7;
-    --hairline: #e0e0e0;
-  }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; }
-  body {
-    min-height: 100vh;
-    background: var(--parchment);
-    color: var(--ink);
-    font-family: "SF Pro Text", system-ui, -apple-system, sans-serif;
-    font-size: 17px;
-    line-height: 1.47;
-    letter-spacing: -0.374px;
-  }
-  header {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 80px 24px 32px;
-  }
-  h1 {
-    margin: 0 0 12px;
-    font-family: "SF Pro Display", system-ui, -apple-system, sans-serif;
-    font-size: clamp(34px, 6vw, 56px);
-    font-weight: 600;
-    line-height: 1.07;
-    letter-spacing: -0.28px;
-  }
-  header p { margin: 0; color: var(--ink-48); }
-  main {
-    max-width: 960px;
-    margin: 0 auto;
-    padding: 0 24px 80px;
-  }
-  .grid {
+:root {
+  --primary: #0066cc;
+  --primary-focus: #0071e3;
+  --ink: #1d1d1f;
+  --ink-80: #333333;
+  --canvas: #ffffff;
+  --parchment: #f5f5f7;
+  --hairline: #e0e0e0;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 32px 24px 24px;
+  color: var(--ink);
+  font-family: "SF Pro Text", system-ui, -apple-system, sans-serif;
+  font-size: 17px;
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+  overflow-wrap: anywhere;
+}
+html { background: var(--parchment); }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+button { font: inherit; letter-spacing: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--primary-focus); outline-offset: 2px; }
+.icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.page-header { margin-bottom: 24px; }
+.page-header h1 {
+  margin-bottom: 8px;
+  font-family: "SF Pro Display", system-ui, -apple-system, sans-serif;
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.28px;
+}
+.page-header p { color: var(--ink-80); }
+
+.explorer {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 30fr) minmax(0, 70fr);
+  gap: 24px;
+  min-height: 0;
+}
+.pane {
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--canvas);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+}
+
+/* Cây thư mục */
+nav.pane { padding: 12px; }
+.tree ul { padding-left: 20px; }
+.row { display: flex; }
+.toggle, .folder {
+  min-height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+}
+.toggle { flex: none; display: grid; place-items: center; width: 28px; padding: 0; }
+.toggle[aria-expanded="true"] .icon { transform: rotate(90deg); }
+.folder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 12px 8px 8px;
+  text-align: left;
+  line-height: 1.24;
+}
+.row > .folder:first-child { margin-left: 28px; }
+.tree > li:first-child .folder { margin-left: 0; }
+.folder .icon { color: var(--primary); }
+.folder .name { flex: 1; min-width: 0; }
+.folder .count { font-size: 14px; color: var(--ink-80); }
+.toggle:hover, .folder:hover { background: var(--parchment); }
+.folder[aria-current] { background: var(--primary); color: var(--canvas); font-weight: 600; }
+.folder[aria-current] .icon, .folder[aria-current] .count { color: inherit; }
+
+/* Danh sách hướng dẫn */
+.content { container-type: inline-size; padding: 24px; }
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 24px;
+}
+.toolbar h2 { font-size: 21px; font-weight: 600; line-height: 1.19; }
+.toolbar p { font-size: 14px; letter-spacing: -0.224px; color: var(--ink-80); }
+.views { display: flex; padding: 3px; border-radius: 9999px; background: var(--parchment); }
+.views button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: none;
+  font-size: 14px;
+}
+.views button:active { transform: scale(0.95); }
+.views button[aria-pressed="true"] {
+  background: var(--canvas);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+.item { display: flex; height: 100%; color: inherit; text-decoration: none; }
+.item h3 { font-size: 17px; font-weight: 600; line-height: 1.24; }
+.item p { font-size: 14px; line-height: 1.43; letter-spacing: -0.224px; color: var(--ink-80); }
+.item .go { color: var(--primary); font-size: 14px; }
+.empty { color: var(--ink-80); }
+
+.guides[data-view="card"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 24px;
+}
+.guides[data-view="card"] .item {
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+}
+.guides[data-view="card"] .item:hover { border-color: var(--primary-focus); }
+.guides[data-view="card"] .go { margin-top: auto; padding-top: 12px; }
+.guides[data-view="card"] .path { display: none; }
+
+.guides[data-view="list"] li + li { border-top: 1px solid var(--hairline); }
+.guides[data-view="list"] .item { flex-direction: column; gap: 4px; padding: 12px; border-radius: 8px; }
+.guides[data-view="list"] .item:hover { background: var(--parchment); }
+.guides[data-view="list"] .item:hover h3 { color: var(--primary); }
+.guides[data-view="list"] .go { display: none; }
+@container (min-width: 560px) {
+  .guides[data-view="list"] .item {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 2fr);
+    align-items: center;
     gap: 24px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
   }
-  .card {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    height: 100%;
-    padding: 24px;
-    background: var(--canvas);
-    border: 1px solid var(--hairline);
-    border-radius: 18px;
-    color: inherit;
-    text-decoration: none;
-  }
-  .card h2 { margin: 0; font-size: 21px; font-weight: 600; line-height: 1.19; }
-  .card p { margin: 0; color: var(--ink-48); font-size: 14px; letter-spacing: -0.224px; }
-  .card .go { margin-top: auto; padding-top: 12px; color: var(--primary); font-size: 14px; }
-  .card:hover { border-color: var(--primary-focus); }
-  .card:focus-visible { outline: 2px solid var(--primary-focus); outline-offset: 2px; }
+}
+
+@media (max-width: 833px) {
+  body { height: auto; min-height: 100vh; padding: 24px 16px; }
+  .explorer { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 16px; }
+  .page-header h1 { font-size: 34px; }
+  .content { padding: 16px; }
+}
 </style>
 </head>
 <body>
-<header>
+<svg hidden>
+  <symbol id="i-all" viewBox="0 0 20 20"><path d="M3 3.5h5.5V9H3zM11.5 3.5H17V9h-5.5zM3 11.5h5.5V17H3zM11.5 11.5H17V17h-5.5z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 20 20"><path d="M2.5 15.5v-11h5l2 2.5h8v8.5z"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 20 20"><path d="M7.5 5l5 5-5 5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h14"/></symbol>
+</svg>
+<header class="page-header">
   <h1>Guide App</h1>
   <p>Chọn một hướng dẫn để bắt đầu.</p>
 </header>
-<main>
-  <!-- Thêm trang con mới: sao chép một <li> bên dưới và đổi href, tiêu đề, mô tả. -->
-  <ul class="grid">
-    <li>
-      <a class="card" href="Save-to-raindrop/index.html">
-        <h2>Lưu link vào Raindrop</h2>
-        <p>Hướng dẫn lưu link TikTok, YouTube vào Raindrop và xem lại trên iPhone/iPad, Desktop.</p>
-        <span class="go">Mở hướng dẫn →</span>
-      </a>
-    </li>
-  </ul>
+<main class="explorer">
+  <nav class="pane" aria-label="Thư mục">
+    <ul id="tree" class="tree"></ul>
+  </nav>
+  <section class="pane content" aria-labelledby="folder-title">
+    <div class="toolbar">
+      <div>
+        <h2 id="folder-title"></h2>
+        <p id="guide-count" role="status"></p>
+      </div>
+      <div class="views" role="group" aria-label="Dạng xem">
+        <button type="button" data-view="list"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>List</button>
+        <button type="button" data-view="card"><svg class="icon" aria-hidden="true"><use href="#i-all"/></svg>Card</button>
+      </div>
+    </div>
+    <ul id="guides" class="guides"></ul>
+    <p id="empty" class="empty" hidden>Chưa có hướng dẫn nào trong thư mục này.</p>
+  </section>
 </main>
+<script type="application/json" id="catalog">{"folders":[{"id":"luu-tru","name":"Lưu trữ","folders":[{"id":"raindrop","name":"Raindrop"}]}],"guides":[{"title":"Lưu link vào Raindrop","description":"Hướng dẫn lưu link TikTok, YouTube vào Raindrop và xem lại trên iPhone/iPad, Desktop.","href":"Save-to-raindrop/index.html","folder":"raindrop"}]}</script>
+<script>
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Catalog = factory();
+})(this, function () {
+  // Duyệt cây theo thứ tự hiển thị; path là các thư mục từ gốc tới folder (gồm cả folder).
+  function walk(folders, visit, parents) {
+    (folders || []).forEach(function (folder) {
+      var path = (parents || []).concat(folder);
+      visit(folder, path);
+      walk(folder.folders, visit, path);
+    });
+  }
+
+  function folderPath(data, folderId) {
+    var names = [];
+    walk(data.folders, function (folder, path) {
+      if (folder.id === folderId) names = path.map(function (f) { return f.name; });
+    });
+    return names;
+  }
+
+  // folderId null là mục "Tất cả"; thư mục cha gồm cả hướng dẫn trong thư mục con.
+  function guidesIn(data, folderId) {
+    if (folderId === null) return data.guides;
+    var ids = new Set();
+    walk(data.folders, function (folder, path) {
+      if (path.some(function (f) { return f.id === folderId; })) ids.add(folder.id);
+    });
+    return data.guides.filter(function (guide) { return ids.has(guide.folder); });
+  }
+
+  function isMissing(value) {
+    return typeof value !== 'string' || value.trim() === '';
+  }
+
+  // Trả về danh sách lỗi (rỗng nếu hợp lệ) để người sửa JSON thấy hết lỗi trong một lần build.
+  function validate(data) {
+    var errors = [];
+    ['folders', 'guides'].forEach(function (key) {
+      if (!Array.isArray(data[key])) errors.push('Thiếu danh sách "' + key + '".');
+    });
+    if (errors.length) return errors;
+
+    var ids = new Set();
+    walk(data.folders, function (folder) {
+      var label = 'Thư mục "' + (folder.name || folder.id) + '": ';
+      if (isMissing(folder.id)) errors.push(label + 'thiếu "id".');
+      else if (ids.has(folder.id)) errors.push(label + 'trùng id "' + folder.id + '".');
+      if (isMissing(folder.name)) errors.push(label + 'thiếu "name".');
+      ids.add(folder.id);
+    });
+
+    data.guides.forEach(function (guide, i) {
+      var label = isMissing(guide.title) ? 'Hướng dẫn thứ ' + (i + 1) + ': ' : 'Hướng dẫn "' + guide.title + '": ';
+      ['title', 'description', 'href', 'folder'].forEach(function (key) {
+        if (isMissing(guide[key])) errors.push(label + 'thiếu "' + key + '".');
+      });
+      if (!isMissing(guide.folder) && !ids.has(guide.folder)) {
+        errors.push(label + 'thư mục "' + guide.folder + '" không tồn tại.');
+      }
+    });
+    return errors;
+  }
+
+  return { validate: validate, guidesIn: guidesIn, folderPath: folderPath };
+});
+</script>
+<script>
+(function () {
+  var VIEW_KEY = 'guide-app-view';
+  var data = JSON.parse(document.getElementById('catalog').textContent);
+  var tree = document.getElementById('tree');
+  var list = document.getElementById('guides');
+  var viewButtons = document.querySelectorAll('.views button');
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function icon(name) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.appendChild(document.createElementNS(ns, 'use')).setAttribute('href', '#' + name);
+    return svg;
+  }
+
+  function guideItem(guide) {
+    var link = el('a', 'item');
+    link.href = guide.href;
+    link.append(
+      el('h3', '', guide.title),
+      el('p', '', guide.description),
+      el('p', 'path', Catalog.folderPath(data, guide.folder).join(' › ')),
+      el('span', 'go', 'Mở hướng dẫn →')
+    );
+    var li = el('li');
+    li.append(link);
+    return li;
+  }
+
+  // folderId null là mục "Tất cả".
+  function select(button, folderId, name) {
+    var current = tree.querySelector('[aria-current]');
+    if (current) current.removeAttribute('aria-current');
+    button.setAttribute('aria-current', 'true');
+
+    var guides = Catalog.guidesIn(data, folderId);
+    document.getElementById('folder-title').textContent = name;
+    document.getElementById('guide-count').textContent = guides.length + ' hướng dẫn';
+    document.getElementById('empty').hidden = guides.length > 0;
+    list.replaceChildren.apply(list, guides.map(guideItem));
+  }
+
+  function folderButton(iconName, folderId, name) {
+    var button = el('button', 'folder');
+    button.type = 'button';
+    button.append(icon(iconName), el('span', 'name', name), el('span', 'count', Catalog.guidesIn(data, folderId).length));
+    button.addEventListener('click', function () { select(button, folderId, name); });
+    return button;
+  }
+
+  function folderNode(folder) {
+    var li = el('li');
+    var row = el('div', 'row');
+    var button = folderButton('i-folder', folder.id, folder.name);
+    row.append(button);
+    li.append(row);
+    if (!folder.folders || !folder.folders.length) return li;
+
+    var children = el('ul');
+    children.append.apply(children, folder.folders.map(folderNode));
+    li.append(children);
+
+    var toggle = el('button', 'toggle');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-label', 'Thư mục con của ' + folder.name);
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.append(icon('i-chevron'));
+    toggle.addEventListener('click', function () {
+      children.hidden = !children.hidden;
+      toggle.setAttribute('aria-expanded', String(!children.hidden));
+      // Thu gọn thư mục đang chứa mục được chọn thì chuyển chọn sang chính nó, để luôn thấy mục đang chọn.
+      if (children.hidden && children.querySelector('[aria-current]')) button.click();
+    });
+    row.prepend(toggle);
+    return li;
+  }
+
+  function setView(view) {
+    list.dataset.view = view;
+    viewButtons.forEach(function (button) {
+      button.setAttribute('aria-pressed', String(button.dataset.view === view));
+    });
+  }
+
+  // localStorage có thể bị trình duyệt chặn; khi đó chỉ mất phần nhớ dạng xem.
+  function savedView() {
+    try { return localStorage.getItem(VIEW_KEY); } catch (e) { return null; }
+  }
+  function saveView(view) {
+    try { localStorage.setItem(VIEW_KEY, view); } catch (e) { /* không nhớ được thì thôi */ }
+  }
+
+  viewButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      setView(button.dataset.view);
+      saveView(button.dataset.view);
+    });
+  });
+
+  var all = folderButton('i-all', null, 'Tất cả');
+  var allItem = el('li');
+  var allRow = el('div', 'row');
+  allRow.append(all);
+  allItem.append(allRow);
+  tree.append(allItem);
+  tree.append.apply(tree, data.folders.map(folderNode));
+
+  setView(savedView() === 'list' ? 'list' : 'card');
+  select(all, null, 'Tất cả');
+})();
+</script>
 </body>
 </html>

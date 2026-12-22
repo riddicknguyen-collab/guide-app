@@ -1,16 +1,17 @@
 # AGENTS.md
 
-Guide App: các trang hướng dẫn tĩnh bằng tiếng Việt, mỗi hướng dẫn là một thư mục con (hiện có `Save-to-raindrop/`). Trang gốc `index.html` là hub liệt kê các hướng dẫn.
+Guide App: các trang hướng dẫn tĩnh bằng tiếng Việt, mỗi hướng dẫn là một thư mục con (hiện có `Save-to-raindrop/`). Trang gốc `index.html` là trang chủ: cây thư mục bên trái, danh sách hướng dẫn bên phải, sinh từ `guides.json`.
 
 ## Lệnh
 
-Chạy trong thư mục của hướng dẫn (`Save-to-raindrop/`):
+Chạy ở thư mục gốc (cho trang chủ) hoặc trong thư mục của hướng dẫn (`Save-to-raindrop/`):
 
 - `npm test` — `node --test tests/`, không có dependency ngoài.
-- `npm run build` — ghép `src/` + `assets/` thành `index.html`.
+- `npm run build` — sinh lại `index.html`: trang chủ từ `guides.json` + `src/`, hướng dẫn từ `src/` + `assets/`.
 
 ## Quy ước không hiển nhiên
 
+- `index.html` gốc là **sản phẩm build**, dữ liệu nhúng sẵn để mở được bằng `file://` (trình duyệt chặn `fetch` JSON ở đó). Sửa `guides.json` hoặc `src/` gốc, chạy `npm run build` ở gốc, rồi commit cả `index.html`.
 - `Save-to-raindrop/index.html` là **sản phẩm build**, một file tự đủ (CSS, JS, ảnh base64 nhúng sẵn) và được commit. Sửa `src/` hoặc `assets/`, chạy `npm run build`, rồi commit cả `index.html`. Không sửa tay file này.
 - Template `src/index.template.html` dùng dấu thay thế `<!--STYLE-->`, `<!--IMAGES-->`, `<!--ICON:tên-->`, `<!--SCRIPT:tên.js-->`. Thêm script mới thì thêm tên vào `SCRIPT_FILES` trong `tools/build.js` và dấu thay thế tương ứng.
 - Ảnh `assets/*.jpg` thành `window.IMAGES[tên]`; `assets/icon-<tên>.png` thành `<!--ICON:tên-->`.
@@ -19,9 +20,9 @@ Chạy trong thư mục của hướng dẫn (`Save-to-raindrop/`):
 - Xuất PDF dùng bộ ghi PDF tự viết (`src/pdf.js`, JPEG nhúng thẳng); không thêm thư viện PDF.
 - Giao diện theo `DESIGN.md` (phong cách Apple, một màu tương tác `#0066cc`, không gradient trang trí). Đọc nó trước khi đổi style.
 - Nội dung, comment và tên test viết bằng tiếng Việt có dấu; giữ nguyên khi sửa.
-- Thêm hướng dẫn mới: tạo thư mục con cùng cấu trúc, rồi sao chép một `<li>` trong `index.html` gốc (có comment hướng dẫn sẵn) và đổi `href`, tiêu đề, mô tả.
-- Spec và plan nằm ở `Save-to-raindrop/docs/superpowers/{specs,plans}/`, đặt tên theo ngày.
+- Thêm hướng dẫn mới: tạo thư mục con cùng cấu trúc, rồi thêm một mục vào `guides` trong `guides.json` (`folder` là `id` của một thư mục trong `folders`) và build lại trang chủ.
+- Spec và plan nằm ở `docs/superpowers/{specs,plans}/` (trang chủ) và `Save-to-raindrop/docs/superpowers/{specs,plans}/`, đặt tên theo ngày.
 
 ## Xác minh
 
-Chỉ báo hoàn thành sau khi `npm test` xanh và, nếu đổi `src/` hoặc `assets/`, đã `npm run build` lại.
+Chỉ báo hoàn thành sau khi `npm test` xanh và, nếu đổi `guides.json`, `src/` hoặc `assets/`, đã `npm run build` lại.
