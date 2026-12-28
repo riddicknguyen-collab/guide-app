@@ -56,3 +56,9 @@ Sau khi sửa `guides.json`, `src/` hoặc `assets/`, chạy `npm run build` và
 
    `folder` là `id` của một thư mục trong `folders`. Thêm nhóm mới bên trong `folders` của thư mục chung `huong-dan`; lồng thư mục con bằng `folders` bên trong nó.
 3. Chạy `npm run build` ở thư mục gốc. Nếu dữ liệu sai, lệnh báo lỗi và giữ nguyên trang cũ.
+
+## Triển khai lên Vercel
+
+Repo đã có `vercel.json` cấu hình build và thư mục đầu ra. Chọn repo này, Root Directory là thư mục gốc; Vercel sẽ dùng `npm run build:vercel` và xuất các trang tự đủ vào `public/`. Trang chủ, đường dẫn mới trong `guides/` và đường dẫn chuyển hướng cũ được giữ nguyên. Không cần commit thư mục `public/`.
+
+Kiểm tra trước khi deploy: `npm test` và `npm run build:vercel`.
