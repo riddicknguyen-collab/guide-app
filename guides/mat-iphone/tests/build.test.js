@@ -28,8 +28,8 @@ test('Chế độ in A4 ngang và script hợp lệ', () => {
 
 
 test('Cụm lớn dùng A–K, sơ đồ khớp cụm và các việc được đánh số liên tục từ 1 đến 30', () => {
-  const steps = [...html.matchAll(/class="step-index">([^<]+) \/ /g)].map(m => m[1]);
-  assert.deepEqual(steps, ['A', 'B–E', 'F–I', 'J', 'K']);
+  const steps = [...html.matchAll(/class="step-copy"><strong>([^<]+)<\/strong>/g)].map(m => m[1]);
+  assert.deepEqual(steps, ['Chuẩn bị', 'Khẩn cấp', 'Bảo vệ tài khoản', 'Kiểm soát', 'Khôi phục']);
   assert.match(html, /A\. Chuẩn bị trước/);
   assert.match(html, /B\. Liên hệ khẩn cấp/);
   const groups = [...html.matchAll(/<h3>([C-K])\. /g)].map(m => m[1]);
@@ -40,4 +40,21 @@ test('Cụm lớn dùng A–K, sơ đồ khớp cụm và các việc được �
   assert.equal(keys.length, 30);
   assert.equal(new Set(keys).size, 30);
   assert.match(html, /iphone-emergency-checklist-v1/);
+});
+
+test('Bảng Kanban có 5 cột và 11 thẻ nằm đúng giai đoạn, không lặp mốc thời gian hoặc nhãn ưu tiên', () => {
+  const lanes = [...html.matchAll(/<section class="lane" aria-label="[^"]+">([\s\S]*?)<\/section>/g)].map(m => m[1]);
+  assert.equal(lanes.length, 5);
+  const ids = lanes.map(l => [...l.matchAll(/(?:article|aside) class="[^"]+" id="([^"]+)"/g)].map(m => m[1]));
+  assert.deepEqual(ids, [
+    ['prep'],
+    ['contact', 'group-a', 'group-b', 'group-c'],
+    ['group-d', 'group-e', 'group-f', 'group-g'],
+    ['group-h'],
+    ['group-i']
+  ]);
+  assert.doesNotMatch(html, /class="step-index"|class="priority"|0–15 phút|15–60 phút|1–24 giờ/);
+  assert.match(html, /\.board\{display:grid;grid-template-columns:minmax/);
+  assert.match(html, /@media screen and \(max-width:1023px\)/);
+  assert.match(html, /grid-template-columns:repeat\(15,minmax\(0,1fr\)\)/);
 });
