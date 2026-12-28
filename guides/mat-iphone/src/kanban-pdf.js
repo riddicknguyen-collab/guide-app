@@ -14,6 +14,7 @@
     const tone = node => Object.keys(colors).find(c => node.classList.contains(c)) || 'blue';
     return {
       title: txt(doc, 'h1'), notice: txt(doc, '.notice'),
+      urgent: Array.from(doc.querySelectorAll('.now-action'), a => ({title:txt(a,'.now-copy strong'),sub:txt(a,'.now-copy small')})),
       warning: txt(doc, '.warning p'), footer: Array.from(doc.querySelector('.footer').children, e => clean(e.textContent)).join(' · '),
       lanes: Array.from(doc.querySelectorAll('.board .lane'), lane => ({
         title: txt(lane, '.step-copy'), tone: tone(lane.querySelector('.step')),
@@ -32,7 +33,7 @@
     const ctx = canvas.getContext('2d');
     ctx.save(); ctx.scale(canvas.width/W, canvas.height/H);
     const margin = 15, gap = 8, inner = W-2*margin;
-    const ratios = [0.80,1.60,1.60,1.00];
+    const ratios = [0.86,1.57,1.57,1.00];
     const widths = ratios.map(r => (inner-3*gap)*r/5);
     const font = (size,bold) => {ctx.font = (bold?'700 ':'400 ')+size+'px "Noto Sans", Arial, sans-serif';};
     function wrap(text, width, size, bold) {
@@ -81,12 +82,13 @@
       const warning=wrap(model.warning,inner-27,fs,false);
       const footer=wrap(model.footer,inner,7.5,false);
       const noticeH=notice.length*lead+10, warningH=warning.length*lead+22;
-      const boardY=59+noticeH+50;
+      const quickH=54;
+      const boardY=59+quickH+noticeH+50;
       const boardH=Math.max(...lanes.map(l=>l.height));
       const end=boardY+boardH+8+warningH+7+footer.length*9;
-      return {fs,lead,hs,headLead,lanes,notice,warning,footer,noticeH,warningH,boardY,boardH,end};
+      return {fs,lead,hs,headLead,lanes,notice,warning,footer,noticeH,warningH,quickH,boardY,boardH,end};
     }
-    let L=measure(10);
+    let L=measure(10.25);
     while (L.end>H-13 && L.fs>6.7) L=measure(L.fs-.15);
     if(L.end>H-10) throw Error('Nội dung vượt quá khổ A4.');
     const {fs,lead,hs,headLead,boardY,boardH}=L;
@@ -97,9 +99,26 @@
     const count=all.filter(t=>t.checked).length;
     const progress=count+' / '+all.length+' hoàn thành';
     font(9,true);lines([progress],W-margin-12-ctx.measureText(progress).width,margin+13,9,11,'#ffffff',true);
-    rounded(margin,59,inner,L.noticeH,5,'#eff4fa','#d9e3ed');
-    lines(['!'],margin+8,64,fs+2,lead,'#245b9c',true);
-    lines(L.notice,margin+21,64,fs,lead,'#273b50',true);
+    // Ba việc ưu tiên đọc trước checklist: đồng bộ với sơ đồ trên web.
+    rounded(margin,56,inner,L.quickH,6,'#fff0ef','#edb9bc');
+    lines(['3 VIỆC KHẨN CẤP'],margin+8,61,10,12,'#b42328',true);
+    lines(['Thực hiện song song'],margin+116,62,8.5,11,'#873741',false);
+    const tileW=(inner-26)/3;
+    model.urgent.forEach((item,i)=>{
+      const tx=margin+7+i*(tileW+6),ty=75;
+      rounded(tx,ty,tileW,29,4,'#fff','#edb9bc');
+      rounded(tx+5,ty+4,21,21,4,'#b42328');
+      ctx.save();ctx.translate(tx+15.5,ty+14.5);ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
+      if(i===0){ctx.rect(-4,-7,8,14);ctx.moveTo(-1,4.5);ctx.lineTo(1,4.5);}
+      if(i===1){ctx.moveTo(-5,-7);ctx.lineTo(1,-7);ctx.lineTo(5,-3);ctx.lineTo(5,7);ctx.lineTo(-5,7);ctx.closePath();ctx.rect(-2,0,4,4);}
+      if(i===2){ctx.moveTo(-7,-2);ctx.lineTo(0,-7);ctx.lineTo(7,-2);ctx.closePath();ctx.moveTo(-6,6);ctx.lineTo(6,6);for(let a=-4;a<=4;a+=4){ctx.moveTo(a,-1);ctx.lineTo(a,4);}}
+      ctx.stroke();ctx.restore();
+      lines([item.title],tx+32,ty+4,10.5,12,'#b42328',true);
+      lines([item.sub],tx+32,ty+17,8,9,'#70464b',false);
+    });
+    rounded(margin,59+L.quickH,inner,L.noticeH,5,'#eff4fa','#d9e3ed');
+    lines(['!'],margin+8,64+L.quickH,fs+2,lead,'#245b9c',true);
+    lines(L.notice,margin+21,64+L.quickH,fs,lead,'#273b50',true);
     const centers=[];let x=margin;
     for(const lane of L.lanes){centers.push(x+lane.width/2);x+=lane.width+gap;}
     const cy=boardY-34;

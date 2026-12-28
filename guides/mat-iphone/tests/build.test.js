@@ -68,3 +68,14 @@ test('PDF có đúng một trang A4 ngang và nhúng ảnh JPEG', () => {
   const start = Number(text.match(/startxref\n(\d+)/)[1]);
   assert.equal(text.slice(start,start+4),'xref');
 });
+
+test('Ba việc làm ngay dẫn tới thẻ khẩn cấp; hành động được rút gọn', () => {
+  const links = [...html.matchAll(/class="now-action" href="#([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual(links, ['group-a','group-b','group-c']);
+  const tasks = [...html.matchAll(/class="task-no">\d+\.<\/span><span>(.*?)<\/span><\/label>/g)].map(m=>m[1].replace(/<[^>]+>/g,''));
+  assert.equal(tasks.length,30);
+  assert.ok(tasks.join(' ').split(/\s+/).length <= 340);
+  assert.match(html, /LIÊN ANH KHÔI/);
+  assert.match(html, /090 822 4183/);
+  assert.match(html, /model\.urgent\.forEach/);
+});
