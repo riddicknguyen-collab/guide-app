@@ -25,3 +25,21 @@ test('Chế độ in A4 ngang và script hợp lệ', () => {
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
   assert.doesNotThrow(() => new Function(script));
 });
+
+test('Mọi giai đoạn và việc nhỏ có số thứ tự phân cấp duy nhất, giữ nguyên khóa checklist', () => {
+  const steps = [...html.matchAll(/class="step-index">Bước ([1-5]) \/ /g)].map(m => m[1]);
+  assert.deepEqual(steps, ['1', '2', '3', '4', '5']);
+  const groups = [...html.matchAll(/<h3>([2-5]\.\d) /g)].map(m => m[1]);
+  assert.deepEqual(groups, ['2.2','2.3','2.4','3.1','3.2','3.3','3.4','4.1','5.1']);
+  assert.match(html, /1\.1 Chuẩn bị trước/);
+  assert.match(html, /2\.1 Liên hệ khẩn cấp/);
+  const numbers = [...html.matchAll(/class="task-no">([1-5]\.\d\.\d)</g)].map(m => m[1]);
+  assert.equal(numbers.length, 30);
+  assert.equal(new Set(numbers).size, 30);
+  assert.deepEqual(numbers.slice(0, 3), ['1.1.1', '1.1.2', '1.1.3']);
+  assert.deepEqual(numbers.slice(-3), ['5.1.1', '5.1.2', '5.1.3']);
+  const keys = [...html.matchAll(/data-key="([pabcdefghi][1-3])"/g)].map(m => m[1]);
+  assert.equal(keys.length, 30);
+  assert.equal(new Set(keys).size, 30);
+  assert.match(html, /iphone-emergency-checklist-v1/);
+});
