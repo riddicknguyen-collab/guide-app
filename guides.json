@@ -8,14 +8,24 @@
           "id": "luu-tru",
           "name": "Lưu trữ",
           "folders": [
-            { "id": "raindrop", "name": "Raindrop" }
+            {
+              "id": "raindrop",
+              "name": "Raindrop"
+            }
           ]
         },
         {
           "id": "bao-mat",
           "name": "Bảo mật & sự cố",
           "folders": [
-            { "id": "mat-iphone", "name": "Mất iPhone" }
+            {
+              "id": "mat-iphone",
+              "name": "Mất iPhone"
+            },
+            {
+              "id": "mat-laptop",
+              "name": "Mất laptop M365"
+            }
           ]
         }
       ]
@@ -33,6 +43,12 @@
       "description": "5 giai đoạn, checklist khẩn cấp, bảo vệ tài khoản và ứng dụng quan trọng; hỗ trợ iPhone và in PDF A4 ngang.",
       "href": "guides/mat-iphone/index.html",
       "folder": "mat-iphone"
+    },
+    {
+      "title": "Quy trình xử lý khi mất laptop M365",
+      "description": "Checklist 4 giai đoạn cho người dùng và IT: chặn Microsoft 365, thiết bị thất lạc, bảo vệ dữ liệu và khôi phục. Xuất PDF A4 ngang.",
+      "href": "guides/mat-laptop/index.html",
+      "folder": "mat-laptop"
     }
   ]
 }
