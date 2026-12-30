@@ -26,6 +26,14 @@ Chạy ở thư mục gốc (cho trang chủ) hoặc trong thư mục của hư�
 - `guides/mat-iphone/index.html` là sản phẩm build từ `guides/mat-iphone/src/index.template.html` (HTML/CSS/JS/SVG tự đủ); chạy build và test trong thư mục hướng dẫn sau mỗi lần sửa.
 - `Save-to-raindrop/index.html` ở gốc chỉ là trang chuyển hướng giữ tương thích đường dẫn cũ, không đặt nội dung hướng dẫn mới ở đó.
 
+## Thumbnail chia sẻ link — bắt buộc
+
+- Mọi trang hướng dẫn nội bộ trong `guides.json` và trang chủ đều phải có ảnh thumbnail riêng, đúng nội dung: JPEG `og-image.jpg`, kích thước chính xác 1200 × 630 px (khuyến nghị dưới 1 MB). Đặt cùng thư mục với `index.html`; giữ chữ tiếng Việt dễ đọc ở kích thước xem trước. Không dùng ảnh chung thay cho ảnh riêng.
+- Thêm metadata tĩnh vào `<head>` của **template nguồn**, không thêm bằng JavaScript: `description`, `og:type=website`, `og:locale=vi_VN`, `og:site_name=Rainy Guide`, `og:title`, `og:description`, `og:url`, `og:image`, `og:image:secure_url`, `og:image:type=image/jpeg`, `og:image:width=1200`, `og:image:height=630`, `og:image:alt`, `twitter:card=summary_large_image`, `twitter:title`, `twitter:description`, `twitter:image`, `twitter:image:alt`.
+- `og:url` là URL chính thức trên `https://guide.rainy.vn/`; `og:image`, `og:image:secure_url` và `twitter:image` phải trỏ đến đúng URL HTTPS tuyệt đối của ảnh JPEG. Trang chuyển hướng cũ dùng lại metadata và thumbnail của trang đích; link ngoài không thuộc phạm vi quy tắc.
+- Chạy build hướng dẫn và build trang chủ, commit cả template, HTML đã sinh và ảnh. `npm test` và `npm run build:vercel` phải đạt; build Vercel sẽ dừng nếu thiếu ảnh, ảnh sai kích thước/định dạng hoặc metadata thiếu/sai. Chỉ xuất HTML cùng thumbnail được phép, không xuất mã nguồn.
+- Sau deploy, kiểm tra URL trang và ảnh trả HTTP 200, ảnh có Content-Type `image/jpeg`; kiểm tra preview và cache trên nền tảng chia sẻ khi có thể. Không đổi giao diện hoặc chức năng trang chỉ để thêm thumbnail.
+
 ## Xác minh
 
 Chỉ báo hoàn thành sau khi `npm test` xanh và, nếu đổi `guides.json`, `src/` hoặc `assets/`, đã `npm run build` lại.

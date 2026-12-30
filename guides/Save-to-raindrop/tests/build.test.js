@@ -49,5 +49,7 @@ test('build thật tạo index.html tự chứa', () => {
   assert.equal(html.split('data:image/png;base64,').length - 1, 3); // icon TikTok + icon Raindrop (dùng ở hai tab)
   assert.equal(/<script[^>]*\ssrc=/.test(html), false);
   assert.equal(/<link\s/.test(html), false);
-  assert.equal(/https?:\/\//.test(html.split(XMLNS).join('')), false);
+  // URL ảnh chia sẻ nằm trong metadata tĩnh, không phải tài nguyên tải vào giao diện.
+  const withoutShareMeta = html.replace(/<meta (?:property|name)="(?:og:url|og:image|og:image:secure_url|twitter:image)" content="https:\/\/guide\.rainy\.vn\/guides\/Save-to-raindrop\/(?:index\.html|og-image\.jpg)">/g, '');
+  assert.equal(/https?:\/\//.test(withoutShareMeta.split(XMLNS).join('')), false);
 });

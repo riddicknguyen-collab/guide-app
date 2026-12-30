@@ -47,7 +47,7 @@ Sau khi sửa `guides.json`, `src/` hoặc `assets/`, chạy `npm run build` và
 
 ## Thêm hướng dẫn mới
 
-1. Tạo thư mục con mới bên trong `guides/` theo cấu trúc của một hướng dẫn hiện có.
+1. Tạo thư mục con mới bên trong `guides/` theo cấu trúc của một hướng dẫn hiện có. Bắt buộc tạo thumbnail riêng `og-image.jpg` (JPEG 1200 × 630 px) cùng thư mục với `index.html` và khai báo đầy đủ Open Graph/Twitter Card trong template nguồn theo [AGENTS.md](AGENTS.md).
 2. Trong `guides.json`, thêm một mục vào `guides`:
 
    ```json
@@ -59,6 +59,6 @@ Sau khi sửa `guides.json`, `src/` hoặc `assets/`, chạy `npm run build` và
 
 ## Triển khai lên Vercel
 
-Repo đã có `vercel.json` cấu hình build và thư mục đầu ra. Chọn repo này, Root Directory là thư mục gốc; Vercel sẽ dùng `npm run build:vercel` và xuất các trang tự đủ vào `public/`. Trang chủ, đường dẫn mới trong `guides/` và đường dẫn chuyển hướng cũ được giữ nguyên. Không cần commit thư mục `public/`.
+Repo đã có `vercel.json` cấu hình build và thư mục đầu ra. Chọn repo này, Root Directory là thư mục gốc; Vercel sẽ dùng `npm run build:vercel` và xuất các trang tự đủ vào `public/`. Trang chủ, đường dẫn mới trong `guides/` và đường dẫn chuyển hướng cũ được giữ nguyên. Build chỉ xuất bản các thumbnail `og-image.jpg` được phép; thiếu ảnh hoặc metadata sai sẽ làm build thất bại. Không cần commit thư mục `public/`.
 
 Kiểm tra trước khi deploy: `npm test` và `npm run build:vercel`.
