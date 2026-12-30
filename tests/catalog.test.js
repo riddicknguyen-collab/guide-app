@@ -82,3 +82,14 @@ test('báo lỗi khi thư mục thiếu id hoặc tên', () => {
 test('báo lỗi khi thiếu danh sách folders hoặc guides', () => {
   assert.deepEqual(Catalog.validate({}), ['Thiếu danh sách "folders".', 'Thiếu danh sách "guides".']);
 });
+
+test('thumbnail dùng đúng ảnh riêng cùng thư mục với từng hướng dẫn', () => {
+  assert.equal(Catalog.thumbnailPath('guides/Save-to-raindrop/index.html'), 'guides/Save-to-raindrop/og-image.jpg');
+  assert.equal(Catalog.thumbnailPath('guides/mat-iphone/index.html?preview=1#checklist'), 'guides/mat-iphone/og-image.jpg');
+  assert.equal(Catalog.thumbnailPath('guides/T%C3%AAn/index.html'), 'guides/T%C3%AAn/og-image.jpg');
+});
+
+test('không tự đoán thumbnail cho link ngoài hoặc đường dẫn cũ', () => {
+  assert.equal(Catalog.thumbnailPath('https://example.com/guides/a/index.html'), null);
+  assert.equal(Catalog.thumbnailPath('Save-to-raindrop/index.html'), null);
+});

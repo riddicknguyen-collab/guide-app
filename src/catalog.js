@@ -29,6 +29,12 @@
     return data.guides.filter(function (guide) { return ids.has(guide.folder); });
   }
 
+  // Hướng dẫn nội bộ dùng thumbnail riêng cùng thư mục; không đoán ảnh cho link ngoài.
+  function thumbnailPath(href) {
+    var file = href.replace(/[?#].*$/, '');
+    return /^guides\/[^/]+\/index\.html$/.test(file) ? file.replace(/index\.html$/, 'og-image.jpg') : null;
+  }
+
   function isMissing(value) {
     return typeof value !== 'string' || value.trim() === '';
   }
@@ -62,5 +68,5 @@
     return errors;
   }
 
-  return { validate: validate, guidesIn: guidesIn, folderPath: folderPath };
+  return { validate: validate, guidesIn: guidesIn, folderPath: folderPath, thumbnailPath: thumbnailPath };
 });

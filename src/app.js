@@ -24,6 +24,18 @@
   function guideItem(guide) {
     var link = el('a', 'item');
     link.href = guide.href;
+    var thumbnail = Catalog.thumbnailPath(guide.href);
+    if (thumbnail) {
+      var image = el('img', 'thumbnail');
+      image.alt = ''; // Tiêu đề ngay bên dưới đã mô tả hướng dẫn.
+      image.width = 1200;
+      image.height = 630;
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      image.addEventListener('error', function () { image.hidden = true; });
+      image.src = thumbnail;
+      link.append(image);
+    }
     link.append(
       el('h3', '', guide.title),
       el('p', '', guide.description),
