@@ -132,6 +132,7 @@ nav.pane { padding: 12px; }
 .item { display: flex; height: 100%; color: inherit; text-decoration: none; }
 .item h3 { font-size: 17px; font-weight: 600; line-height: 1.24; }
 .item p { font-size: 14px; line-height: 1.43; letter-spacing: -0.224px; color: var(--ink-80); }
+.item .thumbnail { display: none; }
 .item .go { color: var(--primary); font-size: 14px; }
 .empty { color: var(--ink-80); }
 
@@ -146,6 +147,17 @@ nav.pane { padding: 12px; }
   padding: 24px;
   border: 1px solid var(--hairline);
   border-radius: 18px;
+}
+.guides[data-view="card"] .thumbnail {
+  display: block;
+  flex: none;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--parchment);
+  margin-bottom: 4px;
 }
 .guides[data-view="card"] .item:hover { border-color: var(--primary-focus); }
 .guides[data-view="card"] .go { margin-top: auto; padding-top: 12px; }
