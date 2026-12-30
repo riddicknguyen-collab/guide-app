@@ -79,3 +79,15 @@ test('Ba việc làm ngay dẫn tới thẻ khẩn cấp; hành động được
   assert.match(html, /090 822 4183/);
   assert.match(html, /model\.urgent\.forEach/);
 });
+
+test('Chỉ bảng checklist cuộn trong viewport; khung trên và dưới không co', () => {
+  const screen = html.match(/\/\* Khung nhìn cố định: chỉ cuộn bảng\. \*\/\s*@media screen\s*\{([\s\S]*?)\n\}/)?.[1];
+  assert.ok(screen, 'quy tắc phải chỉ áp dụng trên màn hình, không ảnh hưởng bản in');
+  assert.match(screen, /html,body\{[^}]*overflow:hidden/);
+  assert.match(screen, /body\{[^}]*height:100vh;\s*height:100dvh/);
+  assert.match(screen, /\.sheet\{[^}]*display:flex;[^}]*flex-direction:column;[^}]*min-height:0/);
+  assert.match(screen, /\.sheet>\s*:not\(\.board\)\{[^}]*flex:0 0 auto/);
+  assert.match(screen, /\.board\{[^}]*flex:1 1 0;[^}]*min-height:0;[^}]*overflow-y:auto;[^}]*overflow-x:hidden;[^}]*overscroll-behavior-y:contain/);
+  assert.match(html, /<section class="board"[^>]*tabindex="0"/);
+  assert.match(html, /<header class="masthead"[\s\S]*<section class="board"[\s\S]*<aside class="warning"[\s\S]*<footer class="footer"/);
+});
