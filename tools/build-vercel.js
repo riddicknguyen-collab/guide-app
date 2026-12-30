@@ -3,7 +3,7 @@ const path = require('node:path');
 const { build } = require('./build.js');
 
 function publish(rootDir) {
-  // Tạo trang chủ từ danh mục, sau đó chỉ đưa các HTML tự đủ ra thư mục public.
+  // Tạo trang chủ từ danh mục, sau đó chỉ đưa các HTML tự đủ và thumbnail chia sẻ vào thư mục public.
   build(rootDir);
   const catalog = JSON.parse(fs.readFileSync(path.join(rootDir, 'guides.json'), 'utf8').replace(/^\uFEFF/, ''));
   const pages = new Set(['index.html', 'Save-to-raindrop/index.html']);
@@ -14,6 +14,8 @@ function publish(rootDir) {
       throw new Error('Đường dẫn hướng dẫn không hợp lệ: ' + href);
     }
     pages.add(file);
+    const thumbnail = path.posix.join(path.posix.dirname(file), 'og-image.jpg');
+    if (fs.existsSync(path.join(rootDir, thumbnail))) pages.add(thumbnail);
   }
   const output = path.join(rootDir, 'public');
   fs.rmSync(output, { recursive: true, force: true });

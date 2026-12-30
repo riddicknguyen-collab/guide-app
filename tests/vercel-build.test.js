@@ -17,14 +17,17 @@ test('Build Vercel xuất đúng trang chủ, hướng dẫn và link cũ; khôn
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
     fs.copyFileSync(path.join(root, file), path.join(dir, file));
   }
+  const thumbnail = 'guides/mat-iphone/og-image.jpg';
+  fs.copyFileSync(path.join(root, thumbnail), path.join(dir, thumbnail));
+  fs.writeFileSync(path.join(dir, 'guides/mat-iphone/private-note.txt'), 'không xuất');
   fs.mkdirSync(path.join(dir, 'public'));
   fs.writeFileSync(path.join(dir, 'public', 'stale.html'), 'cũ');
   const out = publish(dir);
   assert.equal(out, path.join(dir, 'public'));
-  for (const file of ['index.html', ...files]) {
+  for (const file of ['index.html', ...files, thumbnail]) {
     assert.deepEqual(fs.readFileSync(path.join(out, file)), fs.readFileSync(path.join(dir, file)));
   }
-  for (const file of ['src', 'guides.json', 'stale.html']) {
+  for (const file of ['src', 'guides.json', 'stale.html', 'guides/mat-iphone/private-note.txt']) {
     assert.equal(fs.existsSync(path.join(out, file)), false);
   }
 });
