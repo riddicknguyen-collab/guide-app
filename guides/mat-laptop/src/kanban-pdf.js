@@ -33,7 +33,7 @@
     const ctx = canvas.getContext('2d');
     ctx.save(); ctx.scale(canvas.width/W, canvas.height/H);
     const margin = 15, gap = 8, inner = W-2*margin;
-    const ratios = [1.05,1.32,1.32,1.31];
+    const ratios = [1.3,1.42,1.23,1.05];
     const widths = ratios.map(r => (inner-3*gap)*r/5);
     const font = (size,bold) => {ctx.font = (bold?'700 ':'400 ')+size+'px "Noto Sans", Arial, sans-serif';};
     function wrap(text, width, size, bold) {
@@ -99,11 +99,11 @@
     const count=all.filter(t=>t.checked).length;
     const progress=count+' / '+all.length+' hoàn thành';
     font(9,true);lines([progress],W-margin-12-ctx.measureText(progress).width,margin+13,9,11,'#ffffff',true);
-    // Ba việc ưu tiên đọc trước checklist: đồng bộ với sơ đồ trên web.
+    // Hai lối vào theo vai trò, đọc trước checklist: đồng bộ với trang web.
     rounded(margin,56,inner,L.quickH,6,'#fff0ef','#edb9bc');
-    lines(['3 VIỆC KHẨN CẤP'],margin+8,61,10,12,'#b42328',true);
-    lines(['Thực hiện song song'],margin+116,62,8.5,11,'#873741',false);
-    const tileW=(inner-26)/3;
+    lines(['CHỌN PHẦN VIỆC CỦA BẠN'],margin+8,61,10,12,'#b42328',true);
+    lines(['Làm song song, không chờ tìm được máy'],margin+165,62,8.5,11,'#873741',false);
+    const tileW=(inner-20)/2;
     model.urgent.forEach((item,i)=>{
       const tx=margin+7+i*(tileW+6),ty=75;
       rounded(tx,ty,tileW,29,4,'#fff','#edb9bc');
@@ -111,7 +111,6 @@
       ctx.save();ctx.translate(tx+15.5,ty+14.5);ctx.strokeStyle='#fff';ctx.lineWidth=1.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
       if(i===0){ctx.moveTo(0,0);ctx.lineTo(-5,-6);ctx.lineTo(-7,-4);ctx.quadraticCurveTo(-6,4,4,7);ctx.lineTo(7,4);ctx.lineTo(1,1);ctx.lineTo(-1,3);ctx.lineTo(-5,-1);ctx.lineTo(-3,-3);}
       if(i===1){ctx.rect(-6,-1,12,8);ctx.moveTo(-3,-1);ctx.lineTo(-3,-4);ctx.quadraticCurveTo(0,-10,3,-4);ctx.lineTo(3,-1);}
-      if(i===2){ctx.rect(-6,-6,12,9);ctx.moveTo(-6,3);ctx.lineTo(-8,6);ctx.lineTo(8,6);ctx.lineTo(6,3);}
       ctx.stroke();ctx.restore();
       lines([item.title],tx+32,ty+4,10.5,12,'#b42328',true);
       lines([item.sub],tx+32,ty+17,8,9,'#70464b',false);
@@ -128,8 +127,8 @@
       ctx.save();ctx.translate(cx,cy);ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();
       if(i===0){ctx.rect(-4,-7,8,14);ctx.moveTo(-1,4.5);ctx.lineTo(1,4.5);}
       if(i===1){ctx.rect(-6,-1,12,8);ctx.moveTo(-3,-1);ctx.lineTo(-3,-4);ctx.quadraticCurveTo(0,-10,3,-4);ctx.lineTo(3,-1);}
-      if(i===2){ctx.moveTo(0,-7);ctx.lineTo(6,-4);ctx.lineTo(5,2);ctx.quadraticCurveTo(3,6,0,8);ctx.quadraticCurveTo(-3,6,-5,2);ctx.lineTo(-6,-4);ctx.closePath();ctx.moveTo(-3,0);ctx.lineTo(-1,2);ctx.lineTo(3,-2);}
-      if(i===3){ctx.arc(0,0,6,.4,5.7);ctx.moveTo(3,-5);ctx.lineTo(6,-1);ctx.lineTo(7,-6);ctx.moveTo(-3,0);ctx.lineTo(-1,2);ctx.lineTo(3,-2);}
+      if(i===3){ctx.moveTo(0,-7);ctx.lineTo(6,-4);ctx.lineTo(5,2);ctx.quadraticCurveTo(3,6,0,8);ctx.quadraticCurveTo(-3,6,-5,2);ctx.lineTo(-6,-4);ctx.closePath();ctx.moveTo(-3,0);ctx.lineTo(-1,2);ctx.lineTo(3,-2);}
+      if(i===2){ctx.arc(0,0,6,.4,5.7);ctx.moveTo(3,-5);ctx.lineTo(6,-1);ctx.lineTo(7,-6);ctx.moveTo(-3,0);ctx.lineTo(-1,2);ctx.lineTo(3,-2);}
       ctx.stroke();ctx.restore();
     }
     x=margin;

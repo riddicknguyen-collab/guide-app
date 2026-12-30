@@ -10,14 +10,22 @@ test('HTML được build từ template và PDF', () => {
   const code = fs.readFileSync(path.join(root,'src/kanban-pdf.js'),'utf8');
   assert.equal(html,template.replace('<!--SCRIPT:kanban-pdf.js-->', () => '<script>\n'+code+'\n</script>'));
 });
-test('23 thao tác duy nhất, bốn cột, ba liên kết khẩn cấp đúng đích', () => {
+test('23 thao tác duy nhất, bốn cột, hai lối vào theo vai trò đúng đích', () => {
   const keys = [...html.matchAll(/data-key="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(keys.length,23);
   assert.equal(new Set(keys).size,keys.length);
   assert.equal([...html.matchAll(/class="lane"/g)].length,4);
   const urgent = [...html.matchAll(/class="now-action" href="#([^"]+)"/g)];
-  assert.equal(urgent.length,3);
+  assert.deepEqual(urgent.map(m=>m[1]),['report','account']);
   for(const [,id] of urgent) assert.ok(html.includes('id="'+id+'" class="cluster'));
+});
+test('Việc của người mất máy đứng đầu, phần chuẩn bị đứng cuối, số thứ tự liên tục', () => {
+  const lanes = html.split('<section class="lane"').slice(1);
+  assert.deepEqual(lanes.map(l=>[...l.matchAll(/data-key="/g)].length),[7,7,5,4]);
+  assert.match(lanes[0],/Bạn vừa mất máy/);
+  assert.match(lanes[3],/Chuẩn bị trước/);
+  const numbers = [...html.matchAll(/class="task-no">(\d+)\./g)].map(m=>Number(m[1]));
+  assert.deepEqual(numbers,Array.from({length:23},(_,i)=>i+1));
 });
 test('PDF một trang A4 ngang', () => {
   const data = Buffer.from(pdf.pdfFromJpeg(new Uint8Array([255,216,255,217]),10,10)).toString();
