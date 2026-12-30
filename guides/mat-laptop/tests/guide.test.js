@@ -27,6 +27,13 @@ test('Việc của người mất máy đứng đầu, phần chuẩn bị đứ
   const numbers = [...html.matchAll(/class="task-no">(\d+)\./g)].map(m=>Number(m[1]));
   assert.deepEqual(numbers,Array.from({length:23},(_,i)=>i+1));
 });
+test('Swimlane nằm trong .board và chứa mỗi thẻ đúng một lần', () => {
+  const board = html.slice(html.indexOf('<section class="board"'),html.indexOf('<aside class="warning"'));
+  assert.deepEqual([...board.matchAll(/data-view="([^"]+)"/g)].map(m=>m[1]),['kanban','swim']);
+  const placed = [...board.matchAll(/data-cards="([^"]*)"/g)].flatMap(m=>m[1].split(' ').filter(Boolean));
+  const cards = [...board.matchAll(/<article id="([^"]+)"/g)].map(m=>m[1]);
+  assert.deepEqual([...placed].sort(),[...cards].sort());
+});
 test('PDF một trang A4 ngang', () => {
   const data = Buffer.from(pdf.pdfFromJpeg(new Uint8Array([255,216,255,217]),10,10)).toString();
   assert.match(data,/\/Count 1/);
